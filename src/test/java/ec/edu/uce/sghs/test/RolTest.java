@@ -1,71 +1,53 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.Rol;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class RolTest {
+class RolTest {
 
-    private Rol rol;
-
-    @BeforeEach
-    public void setUp() {
-        rol = new Rol(1L, Rol.TipoRol.ESTUDIANTE, "Rol asignado a estudiantes del sistema");
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        Rol o = new Rol();
+        assertEquals(0L, o.getIdRol().longValue());
+        assertEquals("ESTUDIANTE", o.getTipo());
     }
 
     @Test
-    void rolDatosValidos() {
-        Rol r = new Rol(2L, Rol.TipoRol.ADMINISTRADOR, "Rol con privilegios de administracion");
-
-        assertEquals(2L, r.getIdRol());
-        assertEquals(Rol.TipoRol.ADMINISTRADOR, r.getTipo());
-        assertEquals("Rol con privilegios de administracion", r.getDescripcion());
+    void constructorConArgumentosAsignaLosValores() {
+        Rol o = Datos.rol(5L, "Ana");
+        assertEquals(5L, o.getIdRol().longValue());
+        assertEquals("Ana", o.getDescripcion());
     }
 
     @Test
-    void rolDefecto() {
-        Rol r = new Rol();
-
-        assertNull(r.getIdRol());
-        assertNull(r.getTipo());
-        assertNull(r.getDescripcion());
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.rol(1L, "Ana").toString();
+        assertTrue(texto.startsWith("Rol{"));
+        assertTrue(texto.contains("idRol=1"));
+        assertTrue(texto.contains("tipo='ESTUDIANTE'"));
     }
 
     @Test
-    public void testCrearRol() {
-        assertNotNull(rol);
+    void equalsYHashCode() {
+        Rol a = Datos.rol(1L, "Ana");
+        Rol igual = Datos.rol(1L, "Beto");
+        Rol distinto = Datos.rol(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
     }
 
     @Test
-    public void testGetYSetIdRol() {
-        rol.setIdRol(10L);
-        assertEquals(10L, rol.getIdRol());
-    }
-
-    @Test
-    public void testGetYSetTipo() {
-        rol.setTipo(Rol.TipoRol.ADMINISTRADOR);
-        assertEquals(Rol.TipoRol.ADMINISTRADOR, rol.getTipo());
-    }
-
-    @Test
-    public void testGetYSetDescripcion() {
-        rol.setDescripcion("Nueva descripcion del rol");
-        assertEquals("Nueva descripcion del rol", rol.getDescripcion());
-    }
-
-    @Test
-    public void obtenerPermisosTest() {
-        List<String> permisos = rol.obtenerPermisos();
-        assertNull(permisos);
-    }
-
-    @Test
-    public void testToString() {
-        assertNotNull(rol.toString());
+    void esAdministradorSegunElTipo() {
+        assertFalse(new Rol(1L, "ESTUDIANTE", "x").esAdministrador());
+        assertTrue(new Rol(2L, "administrador", "x").esAdministrador());
     }
 }

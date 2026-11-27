@@ -1,8 +1,6 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.CronogramaSemanal;
-import ec.edu.uce.sghs.dominio.PlanItem;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -10,198 +8,88 @@ import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CronogramaSemanalTest {
+class CronogramaSemanalTest {
 
-    private CronogramaSemanal cronograma;
-    private PlanItem itemPrueba1;
-    private PlanItem itemPrueba2;
-
-    @BeforeEach
-    public void setUp() {
-        LocalDate fechaInicio = LocalDate.of(2026, 11, 16);
-        cronograma = new CronogramaSemanal(1L, fechaInicio, 0.0, 5);
-
-        // Suponiendo constructores o setters en PlanItem
-        itemPrueba1 = new PlanItem();
-        itemPrueba1.setIdPlanItem(1L);
-        itemPrueba1.setDiaSemana("Lunes");
-        itemPrueba1.setHoraInicio(LocalTime.of(8, 0));
-        itemPrueba1.setHoraFin(LocalTime.of(9, 0));
-        itemPrueba1.setEstado("Pendiente");
-
-        itemPrueba2 = new PlanItem();
-        itemPrueba2.setIdPlanItem(2L);
-        itemPrueba2.setDiaSemana("Lunes");
-        itemPrueba2.setHoraInicio(LocalTime.of(10, 0));
-        itemPrueba2.setHoraFin(LocalTime.of(11, 0));
-        itemPrueba2.setEstado("Completado");
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        CronogramaSemanal o = new CronogramaSemanal();
+        assertEquals(0L, o.getIdCronograma().longValue());
+        assertNull(o.getMetaSueno());
     }
 
     @Test
-    void cronogramaDatosValidos() {
-        LocalDate fecha = LocalDate.of(2026, 12, 1);
-        CronogramaSemanal crono = new CronogramaSemanal(2L, fecha, 50.0, 3);
-
-        assertEquals(2L, crono.getIdCronograma());
-        assertEquals(fecha, crono.getFechaInicioSemana());
-        assertEquals(50.0, crono.getCumplimientoSemanal());
-        assertEquals(3, crono.getItems().length);
-        assertEquals(0, crono.getContadorItems());
+    void constructorConArgumentosAsignaLosValores() {
+        CronogramaSemanal o = Datos.cronograma(5L, "Ana");
+        assertEquals(5L, o.getIdCronograma().longValue());
+        assertEquals("Ana", o.getNombre());
     }
 
     @Test
-    void cronogramaDefecto() {
-        CronogramaSemanal crono = new CronogramaSemanal();
-
-        assertEquals(0L, crono.getIdCronograma());
-        assertNotNull(crono.getFechaInicioSemana());
-        assertEquals(0.0, crono.getCumplimientoSemanal());
-        assertEquals(10, crono.getItems().length);
-        assertEquals(0, crono.getContadorItems());
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.cronograma(1L, "Ana").toString();
+        assertTrue(texto.startsWith("CronogramaSemanal{"));
+        assertTrue(texto.contains("idCronograma=1"));
+        assertTrue(texto.contains("nombre='Ana'"));
+        assertTrue(texto.contains("fechaInicioSemana=2026-01-05"));
+        assertTrue(texto.contains("metaSueno=null"));
+        assertTrue(texto.contains("totalPlanItems=0"));
     }
 
     @Test
-    public void testCrearCronograma() {
-        assertNotNull(cronograma);
+    void equalsYHashCode() {
+        CronogramaSemanal a = Datos.cronograma(1L, "Ana");
+        CronogramaSemanal igual = Datos.cronograma(1L, "Beto");
+        CronogramaSemanal distinto = Datos.cronograma(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
     }
 
     @Test
-    public void testGetIdCronograma() {
-        assertEquals(1L, cronograma.getIdCronograma());
+    void crudPlanItem() {
+        CronogramaSemanal owner = Datos.cronograma(1L, "Base");
+        PlanItem a = Datos.planItem(1L, "Ana");
+        PlanItem b = Datos.planItem(2L, "Beto");
+        assertTrue(owner.agregarPlanItem(a));
+        assertTrue(owner.agregarPlanItem(b));
+        assertEquals(2, owner.getTotalPlanItems());
+        assertEquals(2, owner.getPlanItems().length);
+        assertFalse(owner.agregarPlanItem(Datos.planItem(1L, "Otro")));
+        assertFalse(owner.agregarPlanItem(null));
+        assertSame(a, owner.consultarPlanItem(1L));
+        assertNull(owner.consultarPlanItem(99L));
+        PlanItem cambio = Datos.planItem(1L, "Nuevo");
+        assertTrue(owner.editarPlanItem(cambio));
+        assertSame(cambio, owner.consultarPlanItem(1L));
+        assertFalse(owner.editarPlanItem(Datos.planItem(99L, "Nada")));
+        assertEquals(3L, owner.siguienteIdPlanItem());
+        assertTrue(owner.eliminarPlanItem(1L));
+        assertNull(owner.consultarPlanItem(1L));
+        assertEquals(1, owner.getTotalPlanItems());
+        assertTrue(owner.eliminarPlanItem(b));
+        assertEquals(0, owner.getTotalPlanItems());
+        assertFalse(owner.eliminarPlanItem(1L));
     }
 
     @Test
-    public void testSetIdCronograma() {
-        cronograma.setIdCronograma(15L);
-        assertEquals(15L, cronograma.getIdCronograma());
+    void noPermiteIntervalosSuperpuestosEnElMismoDia() {
+        CronogramaSemanal c = Datos.cronograma(1L, "Ana");
+        assertTrue(c.agregarPlanItem(Datos.planItem(1L, "LUNES")));
+        assertFalse(c.agregarPlanItem(Datos.planItem(2L, "LUNES")));
+        assertTrue(c.agregarPlanItem(Datos.planItem(3L, "MARTES")));
+        assertTrue(c.agregarPlanItem(new PlanItem(4L, "LUNES", LocalTime.of(9, 0), LocalTime.of(10, 0), "PENDIENTE", null)));
+        assertEquals(3, c.getTotalPlanItems());
     }
 
     @Test
-    public void testGetFechaInicioSemana() {
-        assertEquals(LocalDate.of(2026, 11, 16), cronograma.getFechaInicioSemana());
-    }
-
-    @Test
-    public void testSetFechaInicioSemana() {
-        LocalDate nuevaFecha = LocalDate.of(2026, 11, 23);
-        cronograma.setFechaInicioSemana(nuevaFecha);
-        assertEquals(nuevaFecha, cronograma.getFechaInicioSemana());
-    }
-
-    @Test
-    public void testGetCumplimientoSemanal() {
-        assertEquals(0.0, cronograma.getCumplimientoSemanal());
-    }
-
-    @Test
-    public void testSetCumplimientoSemanal() {
-        cronograma.setCumplimientoSemanal(75.5);
-        assertEquals(75.5, cronograma.getCumplimientoSemanal());
-    }
-
-    @Test
-    public void testGetItemsYContador() {
-        assertNotNull(cronograma.getItems());
-        assertEquals(0, cronograma.getContadorItems());
-    }
-
-    @Test
-    public void testAgregarPlanItemExitoso() {
-        assertTrue(cronograma.agregarPlanItem(itemPrueba1));
-        assertEquals(1, cronograma.getContadorItems());
-        assertEquals(itemPrueba1, cronograma.getItems()[0]);
-    }
-
-    @Test
-    public void agregarPlanItemCapacidadMaxima() {
-        String[] dias = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes"};
-
-        for (int i = 0; i < dias.length; i++) {
-            PlanItem item = new PlanItem();
-            item.setDiaSemana(dias[i]);
-            item.setHoraInicio(LocalTime.of(8 + i, 0));
-            item.setHoraFin(LocalTime.of(9 + i, 0));
-            assertTrue(cronograma.agregarPlanItem(item));
-        }
-        assertEquals(5, cronograma.getContadorItems());
-
-        PlanItem itemExtra = new PlanItem();
-        itemExtra.setDiaSemana("Viernes");
-        itemExtra.setHoraInicio(LocalTime.of(15, 0));
-        itemExtra.setHoraFin(LocalTime.of(16, 0));
-
-        assertFalse(cronograma.agregarPlanItem(itemExtra));
-        assertEquals(5, cronograma.getContadorItems());
-    }
-
-    @Test
-    public void verificarSolapamientoMismoDiaYHorarioCruzado() {
-        assertTrue(cronograma.agregarPlanItem(itemPrueba1)); // 08:00 a 09:00 (Lunes)
-
-        PlanItem itemSolapado = new PlanItem();
-        itemSolapado.setDiaSemana("Lunes");
-        itemSolapado.setHoraInicio(LocalTime.of(8, 30));
-        itemSolapado.setHoraFin(LocalTime.of(9, 30));
-
-        assertTrue(cronograma.verificarSolapamiento(itemSolapado));
-        assertFalse(cronograma.agregarPlanItem(itemSolapado));
-    }
-
-    @Test
-    public void verificarSolapamientoSinCruceMismoDia() {
-        assertTrue(cronograma.agregarPlanItem(itemPrueba1)); // 08:00 a 09:00 (Lunes)
-
-        PlanItem itemSinCruce = new PlanItem();
-        itemSinCruce.setDiaSemana("Lunes");
-        itemSinCruce.setHoraInicio(LocalTime.of(9, 0));
-        itemSinCruce.setHoraFin(LocalTime.of(10, 0));
-
-        assertFalse(cronograma.verificarSolapamiento(itemSinCruce));
-        assertTrue(cronograma.agregarPlanItem(itemSinCruce));
-    }
-
-    @Test
-    public void calcularBalanceSemanalSinItems() {
-        assertEquals(0.0, cronograma.calcularBalanceSemanal());
-        assertEquals(0.0, cronograma.getCumplimientoSemanal());
-    }
-
-    @Test
-    public void calcularBalanceSemanalConItemsMixtos() {
-        itemPrueba1.setEstado("Pendiente"); // No completado
-        itemPrueba2.setEstado("Completado"); // Completado
-
-        cronograma.agregarPlanItem(itemPrueba1);
-        cronograma.agregarPlanItem(itemPrueba2);
-
-        assertEquals(50.0, cronograma.calcularBalanceSemanal());
-        assertEquals(50.0, cronograma.getCumplimientoSemanal());
-    }
-
-    @Test
-    public void testToString() {
-        assertNotNull(cronograma.toString());
-    }
-    @Test
-    void editarYEliminarMantieneLosHorariosYLaComposicion() {
-        assertTrue(cronograma.agregarPlanItem(itemPrueba1));
-        assertTrue(cronograma.agregarPlanItem(itemPrueba2));
-        PlanItem duplicado = new PlanItem(1L, "Martes", LocalTime.of(8, 0),
-                LocalTime.of(9, 0), "Pendiente");
-        assertFalse(cronograma.agregarPlanItem(duplicado));
-
-        PlanItem copia = cronograma.consultarPlanItem(2L);
-        copia.reprogramar("Lunes", LocalTime.of(8, 30), LocalTime.of(9, 30));
-        assertFalse(cronograma.editarPlanItem(copia));
-        assertEquals(LocalTime.of(10, 0), cronograma.consultarPlanItem(2L).getHoraInicio());
-
-        copia.reprogramar("Lunes", LocalTime.of(9, 0), LocalTime.of(10, 0));
-        assertTrue(cronograma.editarPlanItem(copia));
-        copia.setEstado("Pendiente");
-        assertEquals("COMPLETADO", cronograma.consultarPlanItem(2L).getEstado());
-        assertTrue(cronograma.eliminarPlanItem(1L));
-        assertEquals(2L, cronograma.getItems()[0].getIdPlanItem());
-        assertEquals(100.0, cronograma.getCumplimientoSemanal());
-        assertFalse(cronograma.eliminarPlanItem(1L));
+    void asociaUnaMetaDeSuenoComoRelacionUnoAUno() {
+        CronogramaSemanal c = Datos.cronograma(1L, "Ana");
+        MetaSueno meta = Datos.metaSueno(3L, "Beto");
+        c.setMetaSueno(meta);
+        assertSame(meta, c.getMetaSueno());
+        assertTrue(c.toString().contains("metaSueno=3"));
     }
 }

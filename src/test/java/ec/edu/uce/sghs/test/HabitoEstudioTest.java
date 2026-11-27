@@ -1,141 +1,67 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.Habito;
-import ec.edu.uce.sghs.dominio.HabitoEstudio;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class HabitoEstudioTest {
+class HabitoEstudioTest {
 
-    private HabitoEstudio habitoEstudio;
-
-    @BeforeEach
-    public void setUp() {
-        habitoEstudio = new HabitoEstudio(
-                1L,
-                "Sesion de Programacion",
-                Habito.PolaridadHabito.POSITIVO,
-                3,
-                12,
-                true,
-                "Programacion II",
-                60,
-                15
-        );
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        HabitoEstudio o = new HabitoEstudio();
+        assertEquals(0L, o.getIdHabito().longValue());
+        assertEquals("INCORPORAR", o.getPolaridad());
+        assertTrue(o.isActivo());
+        assertEquals(45, o.getMinutosPorSesion());
     }
 
     @Test
-    void habitoEstudioDatosValidos() {
-        HabitoEstudio h = new HabitoEstudio(
-                2L,
-                "Calculo Integral",
-                Habito.PolaridadHabito.POSITIVO,
-                5,
-                20,
-                true,
-                "Matematicas",
-                50,
-                10
-        );
-
-        assertEquals(2L, h.getIdHabito());
-        assertEquals("Calculo Integral", h.getNombre());
-        assertEquals(Habito.PolaridadHabito.POSITIVO, h.getPolaridad());
-        assertEquals(5, h.getRachaActual());
-        assertEquals(20, h.getDiasCumplidos());
-        assertTrue(h.isActivo());
-        assertEquals("Matematicas", h.getAsignatura());
-        assertEquals(50, h.getMinutosPorSesion());
-        assertEquals(10, h.getMinutosDescanso());
+    void constructorConArgumentosAsignaLosValores() {
+        HabitoEstudio o = Datos.estudio(5L, "Ana");
+        assertEquals(5L, o.getIdHabito().longValue());
+        assertEquals("Ana", o.getNombre());
+        assertEquals(2, o.getDiasSemana().length);
+        assertEquals("Java", o.getAsignatura());
+        assertTrue(o instanceof Habito);
     }
 
     @Test
-    void habitoEstudioDefecto() {
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.estudio(1L, "Ana").toString();
+        assertTrue(texto.startsWith("HabitoEstudio{"));
+        assertTrue(texto.contains("idHabito=1"));
+        assertTrue(texto.contains("nombre='Ana'"));
+        assertTrue(texto.contains("polaridad='INCORPORAR'"));
+        assertTrue(texto.contains("diasSemana=[LUNES, MIERCOLES]"));
+        assertTrue(texto.contains("asignatura='Java'"));
+        assertTrue(texto.contains("minutosPorSesion=45"));
+        assertTrue(texto.contains("minutosDescanso=10"));
+    }
+
+    @Test
+    void equalsYHashCode() {
+        HabitoEstudio a = Datos.estudio(1L, "Ana");
+        HabitoEstudio igual = Datos.estudio(1L, "Beto");
+        HabitoEstudio distinto = Datos.estudio(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
+    }
+
+    @Test
+    void configurarSesionConParametrosYConObjeto() {
         HabitoEstudio h = new HabitoEstudio();
-
-        assertNull(h.getIdHabito());
-        assertNull(h.getNombre());
-        assertEquals("Matemáticas", h.getAsignatura());
+        h.configurarSesion("Fisica", 50, 5);
+        assertEquals("Fisica", h.getAsignatura());
+        h.configurarSesion(Datos.estudio(2L, "Beto"));
+        assertEquals("Java", h.getAsignatura());
         assertEquals(45, h.getMinutosPorSesion());
-        assertEquals(10, h.getMinutosDescanso());
-    }
-
-    @Test
-    public void testCrearHabitoEstudio() {
-        assertNotNull(habitoEstudio);
-    }
-
-    @Test
-    public void testSetAsignaturaValida() {
-        assertTrue(habitoEstudio.setAsignatura("Base de Datos"));
-        assertEquals("Base de Datos", habitoEstudio.getAsignatura());
-    }
-
-    @Test
-    public void asignaturaInvalida() {
-        String asignaturaAntes = habitoEstudio.getAsignatura();
-        assertFalse(habitoEstudio.setAsignatura(null));
-        assertFalse(habitoEstudio.setAsignatura("   "));
-        assertEquals(asignaturaAntes, habitoEstudio.getAsignatura());
-    }
-
-    @Test
-    public void testSetMinutosPorSesionValido() {
-        assertTrue(habitoEstudio.setMinutosPorSesion(90));
-        assertEquals(90, habitoEstudio.getMinutosPorSesion());
-    }
-
-    @Test
-    public void minutosPorSesionInvalidos() {
-        int minutosAntes = habitoEstudio.getMinutosPorSesion();
-        assertFalse(habitoEstudio.setMinutosPorSesion(0));
-        assertFalse(habitoEstudio.setMinutosPorSesion(-15));
-        assertEquals(minutosAntes, habitoEstudio.getMinutosPorSesion());
-    }
-
-    @Test
-    public void testSetMinutosDescansoValido() {
-        assertTrue(habitoEstudio.setMinutosDescanso(20));
-        assertEquals(20, habitoEstudio.getMinutosDescanso());
-
-        assertTrue(habitoEstudio.setMinutosDescanso(0));
-        assertEquals(0, habitoEstudio.getMinutosDescanso());
-    }
-
-    @Test
-    public void minutosDescansoInvalidos() {
-        int descansoAntes = habitoEstudio.getMinutosDescanso();
-        assertFalse(habitoEstudio.setMinutosDescanso(-5));
-        assertEquals(descansoAntes, habitoEstudio.getMinutosDescanso());
-    }
-
-    @Test
-    public void configurarSesionTest() {
-        habitoEstudio.configurarSesion("Fisica", 50, 10);
-        assertEquals("Fisica", habitoEstudio.getAsignatura());
-        assertEquals(50, habitoEstudio.getMinutosPorSesion());
-        assertEquals(10, habitoEstudio.getMinutosDescanso());
-    }
-
-    @Test
-    public void calcularTiempoTotalValido() {
-        int tiempoTotal = habitoEstudio.calcularTiempoTotal(3);
-        assertEquals(225, tiempoTotal);
-    }
-
-    @Test
-    public void calcularTiempoTotalCantidadInvalida() {
-        assertEquals(0, habitoEstudio.calcularTiempoTotal(0));
-        assertEquals(0, habitoEstudio.calcularTiempoTotal(-2));
-    }
-
-    @Test
-    public void testToString() {
-        String resultado = habitoEstudio.toString();
-        assertNotNull(resultado);
-        assertTrue(resultado.contains("HabitoEstudio"));
-        assertTrue(resultado.contains("Programacion II"));
     }
 }

@@ -6,136 +6,29 @@ import java.util.Arrays;
 import java.util.Objects;
 
 public class CronogramaSemanal {
+
     private Long idCronograma;
+    private String nombre;
+    private String descripcion;
     private LocalDate fechaInicioSemana;
     private double cumplimientoSemanal;
-    private final PlanItem[] items;
-    private int contadorItems;
+    private MetaSueno metaSueno;
+    private PlanItem[] planItems = new PlanItem[50];
+    private int totalPlanItems;
 
+    // Constructor sin argumentos: valores por defecto
     public CronogramaSemanal() {
-        this(0L, LocalDate.now(), 0.0, 10);
+        this(0L, "", "", LocalDate.now(), 0.0, null);
     }
 
-    public CronogramaSemanal(Long idCronograma, LocalDate fechaInicioSemana,
-                             double cumplimientoSemanal, int capacidadMaxima) {
+    // Constructor con argumentos
+    public CronogramaSemanal(Long idCronograma, String nombre, String descripcion, LocalDate fechaInicioSemana, double cumplimientoSemanal, MetaSueno metaSueno) {
         this.idCronograma = idCronograma;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
         this.fechaInicioSemana = fechaInicioSemana;
         this.cumplimientoSemanal = cumplimientoSemanal;
-        this.items = new PlanItem[capacidadMaxima];
-    }
-
-    public boolean agregarPlanItem(PlanItem item) {
-        if (!tieneHorario(item) || contadorItems == items.length || verificarSolapamiento(item)) {
-            return false;
-        }
-
-        Long id = item.getIdPlanItem();
-        if (id == 0L) {
-            id = siguienteIdPlanItem();
-        } else if (indiceItem(id) >= 0) {
-            return false;
-        }
-
-        items[contadorItems] = copiarItem(item, id);
-        contadorItems++;
-        calcularBalanceSemanal();
-        return true;
-    }
-
-    public boolean agregarPlanItem(String dia, LocalTime inicio, LocalTime fin, Habito habito) {
-        return agregarPlanItem(new PlanItem(siguienteIdPlanItem(), dia, inicio, fin, "PENDIENTE", habito));
-    }
-
-    public PlanItem consultarPlanItem(Long idPlanItem) {
-        int posicion = indiceItem(idPlanItem);
-        if (posicion < 0) {
-            return null;
-        }
-        return copiarItem(items[posicion], idPlanItem);
-    }
-
-    public boolean editarPlanItem(PlanItem datos) {
-        if (!tieneHorario(datos)) {
-            return false;
-        }
-        int posicion = indiceItem(datos.getIdPlanItem());
-        if (posicion < 0 || verificarSolapamiento(datos, posicion)) {
-            return false;
-        }
-
-        items[posicion] = copiarItem(datos, datos.getIdPlanItem());
-        calcularBalanceSemanal();
-        return true;
-    }
-
-    public boolean eliminarPlanItem(Long idPlanItem) {
-        int posicion = indiceItem(idPlanItem);
-        if (posicion < 0) {
-            return false;
-        }
-
-        System.arraycopy(items, posicion + 1, items, posicion, contadorItems - posicion - 1);
-        contadorItems--;
-        items[contadorItems] = null;
-        calcularBalanceSemanal();
-        return true;
-    }
-
-    public boolean verificarSolapamiento(PlanItem nuevoItem) {
-        return tieneHorario(nuevoItem) && verificarSolapamiento(nuevoItem, -1);
-    }
-
-    private boolean verificarSolapamiento(PlanItem nuevoItem, int posicionEditada) {
-        for (int i = 0; i < contadorItems; i++) {
-            PlanItem existente = items[i];
-            if (i != posicionEditada && existente.getDiaSemana().equals(nuevoItem.getDiaSemana())
-                    && nuevoItem.getHoraInicio().isBefore(existente.getHoraFin())
-                    && nuevoItem.getHoraFin().isAfter(existente.getHoraInicio())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean tieneHorario(PlanItem item) {
-        return item != null && item.getIdPlanItem() != null && !item.getDiaSemana().isBlank()
-                && item.getHoraInicio() != null && item.getHoraFin() != null;
-    }
-
-    private int indiceItem(Long idPlanItem) {
-        if (idPlanItem == null || idPlanItem <= 0) {
-            return -1;
-        }
-        for (int i = 0; i < contadorItems; i++) {
-            if (idPlanItem.equals(items[i].getIdPlanItem())) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private long siguienteIdPlanItem() {
-        long id = 1;
-        while (indiceItem(id) >= 0) {
-            id++;
-        }
-        return id;
-    }
-
-    private PlanItem copiarItem(PlanItem item, Long idPlanItem) {
-        return new PlanItem(idPlanItem, item.getDiaSemana(), item.getHoraInicio(),
-                item.getHoraFin(), item.getEstado(), item.getHabito());
-    }
-
-    public double calcularBalanceSemanal() {
-        int completados = 0;
-        for (int i = 0; i < contadorItems; i++) {
-            if ("COMPLETADO".equals(items[i].getEstado())) {
-                completados++;
-            }
-        }
-        cumplimientoSemanal = contadorItems == 0 ? 0.0 : completados * 100.0 / contadorItems;
-        return cumplimientoSemanal;
+        this.metaSueno = metaSueno;
     }
 
     public Long getIdCronograma() {
@@ -144,6 +37,22 @@ public class CronogramaSemanal {
 
     public void setIdCronograma(Long idCronograma) {
         this.idCronograma = idCronograma;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
     public LocalDate getFechaInicioSemana() {
@@ -162,23 +71,114 @@ public class CronogramaSemanal {
         this.cumplimientoSemanal = cumplimientoSemanal;
     }
 
-    public PlanItem[] getItems() {
-        PlanItem[] copia = new PlanItem[items.length];
-        for (int i = 0; i < contadorItems; i++) {
-            copia[i] = copiarItem(items[i], items[i].getIdPlanItem());
-        }
-        return copia;
+    public MetaSueno getMetaSueno() {
+        return metaSueno;
     }
 
-    public int getContadorItems() {
-        return contadorItems;
+    public void setMetaSueno(MetaSueno metaSueno) {
+        this.metaSueno = metaSueno;
+    }
+
+
+    // ---- Relacion uno a muchos con arreglo: planItems ----
+    public PlanItem[] getPlanItems() {
+        return Arrays.copyOf(planItems, totalPlanItems);
+    }
+
+    public int getTotalPlanItems() {
+        return totalPlanItems;
+    }
+
+    public boolean agregarPlanItem(PlanItem x) {
+        if (x == null || totalPlanItems == planItems.length) {
+            return false;
+        }
+        for (int i = 0; i < totalPlanItems; i++) {
+            if (esDuplicadoPlanItem(planItems[i], x)) {
+                return false;
+            }
+        }
+        planItems[totalPlanItems++] = x;
+        return true;
+    }
+
+    public PlanItem consultarPlanItem(Long id) {
+        int posicion = indicePlanItem(id);
+        return posicion < 0 ? null : planItems[posicion];
+    }
+
+    public boolean editarPlanItem(PlanItem datos) {
+        if (datos == null) {
+            return false;
+        }
+        int posicion = indicePlanItem(datos.getIdPlanItem());
+        if (posicion < 0) {
+            return false;
+        }
+        if (existeDuplicadoPlanItem(datos, datos.getIdPlanItem())) {
+            return false;
+        }
+        planItems[posicion] = datos;
+        return true;
+    }
+
+    public boolean existeDuplicadoPlanItem(PlanItem candidato, Long idExcluir) {
+        for (int i = 0; i < totalPlanItems; i++) {
+            if (!planItems[i].getIdPlanItem().equals(idExcluir) && esDuplicadoPlanItem(planItems[i], candidato)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean eliminarPlanItem(Long id) {
+        int posicion = indicePlanItem(id);
+        if (posicion < 0) {
+            return false;
+        }
+        for (int i = posicion; i < totalPlanItems - 1; i++) {
+            planItems[i] = planItems[i + 1];
+        }
+        planItems[--totalPlanItems] = null;
+        return true;
+    }
+
+    public boolean eliminarPlanItem(PlanItem x) {
+        return x != null && eliminarPlanItem(x.getIdPlanItem());
+    }
+
+    public long siguienteIdPlanItem() {
+        long maximo = 0;
+        for (int i = 0; i < totalPlanItems; i++) {
+            Long actual = planItems[i].getIdPlanItem();
+            if (actual != null && actual > maximo) {
+                maximo = actual;
+            }
+        }
+        return maximo + 1;
+    }
+
+    private int indicePlanItem(Long id) {
+        for (int i = 0; i < totalPlanItems; i++) {
+            if (planItems[i].getIdPlanItem().equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean esDuplicadoPlanItem(PlanItem a, PlanItem b) {
+        return a.equals(b) || (Objects.equals(a.getDiaSemana(), b.getDiaSemana()) && a.getHoraInicio().isBefore(b.getHoraFin()) && b.getHoraInicio().isBefore(a.getHoraFin()));
+    }
+
+
+    protected String atributos() {
+        return "idCronograma=" + idCronograma + ", " + "nombre='" + nombre + "'" + ", " + "descripcion='" + descripcion + "'" + ", " + "fechaInicioSemana=" + fechaInicioSemana + ", " + "cumplimientoSemanal=" + cumplimientoSemanal + ", " + "metaSueno=" + (metaSueno == null ? null : metaSueno.getIdMeta()) + ", " + "totalPlanItems=" + totalPlanItems;
     }
 
     @Override
     public String toString() {
-        return "CronogramaSemanal{idCronograma=" + idCronograma + ", fechaInicioSemana=" + fechaInicioSemana
-                + ", cumplimientoSemanal=" + cumplimientoSemanal + ", contadorItems=" + contadorItems
-                + ", items=" + Arrays.toString(Arrays.copyOf(items, contadorItems)) + "}";
+        return "CronogramaSemanal{" + atributos() + "}";
     }
 
     @Override
@@ -190,11 +190,12 @@ public class CronogramaSemanal {
             return false;
         }
         CronogramaSemanal otro = (CronogramaSemanal) objeto;
-        return idCronograma != null && idCronograma > 0 && idCronograma.equals(otro.idCronograma);
+        return idCronograma != null && idCronograma.equals(otro.idCronograma);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getClass(), idCronograma);
     }
+
 }

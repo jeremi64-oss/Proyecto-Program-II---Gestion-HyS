@@ -1,6 +1,9 @@
 package ec.edu.uce.sghs.dominio;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Objects;
 
 public class HabitoAlimenticio extends Habito {
 
@@ -8,70 +11,57 @@ public class HabitoAlimenticio extends Habito {
     private int porcionesObjetivo;
     private LocalTime horaComidaObjetivo;
 
+    // Constructor sin argumentos: valores por defecto
     public HabitoAlimenticio() {
-        this(null, null, null, 0, 0, false, "Almuerzo Saludable", 3, LocalTime.of(12, 30));
+        this(0L, "", "", "INCORPORAR", new String[0], 0, true, "", 1, LocalTime.of(12, 0));
     }
 
-    public HabitoAlimenticio(Long idHabito, String nombre, PolaridadHabito polaridad, int rachaActual, int diasCumplidos, boolean activo,
-                             String tipoComida, int porcionesObjetivo, LocalTime horaComidaObjetivo) {
-        super(idHabito, nombre, polaridad, rachaActual, diasCumplidos, activo);
-        setTipoComida(tipoComida);
-        setPorcionesObjetivo(porcionesObjetivo);
-        setHoraComidaObjetivo(horaComidaObjetivo);
+    // Constructor con argumentos
+    public HabitoAlimenticio(Long idHabito, String nombre, String descripcion, String polaridad, String[] diasSemana, int rachaActual, boolean activo, String tipoComida, int porcionesObjetivo, LocalTime horaComidaObjetivo) {
+        super(idHabito, nombre, descripcion, polaridad, diasSemana, rachaActual, activo);
+        this.tipoComida = tipoComida;
+        this.porcionesObjetivo = porcionesObjetivo;
+        this.horaComidaObjetivo = horaComidaObjetivo;
     }
 
     public String getTipoComida() {
         return tipoComida;
     }
 
-    public boolean setTipoComida(String tipoComida) {
-        if (tipoComida == null || tipoComida.trim().isEmpty()) {
-            return false;
-        }
+    public void setTipoComida(String tipoComida) {
         this.tipoComida = tipoComida;
-        return true;
     }
 
     public int getPorcionesObjetivo() {
         return porcionesObjetivo;
     }
 
-    public boolean setPorcionesObjetivo(int porcionesObjetivo) {
-        if (porcionesObjetivo <= 0) {
-            return false;
-        }
+    public void setPorcionesObjetivo(int porcionesObjetivo) {
         this.porcionesObjetivo = porcionesObjetivo;
-        return true;
     }
 
     public LocalTime getHoraComidaObjetivo() {
         return horaComidaObjetivo;
     }
 
-    public boolean setHoraComidaObjetivo(LocalTime horaComidaObjetivo) {
-        if (horaComidaObjetivo == null) {
-            return false;
-        }
+    public void setHoraComidaObjetivo(LocalTime horaComidaObjetivo) {
         this.horaComidaObjetivo = horaComidaObjetivo;
-        return true;
     }
 
-    // --- Métodos del diagrama ---
 
     public void configurarComida(String tipo, int porciones, LocalTime hora) {
-        setTipoComida(tipo);
-        setPorcionesObjetivo(porciones);
-        setHoraComidaObjetivo(hora);
+        this.tipoComida = tipo;
+        this.porcionesObjetivo = porciones;
+        this.horaComidaObjetivo = hora;
     }
 
-    public boolean evaluarPorciones(int porcionesConsumidas) {
-        return porcionesConsumidas >= this.porcionesObjetivo;
+    public void configurarComida(HabitoAlimenticio datos) {
+        configurarComida(datos.getTipoComida(), datos.getPorcionesObjetivo(), datos.getHoraComidaObjetivo());
     }
 
     @Override
     public String toString() {
-        return "HabitoAlimenticio{" + atributosHabito() + ", tipoComida='" + tipoComida + "'"
-                + ", porcionesObjetivo=" + porcionesObjetivo
-                + ", horaComidaObjetivo=" + horaComidaObjetivo + "}";
+        return "HabitoAlimenticio{" + atributos() + ", " + "tipoComida='" + tipoComida + "'" + ", " + "porcionesObjetivo=" + porcionesObjetivo + ", " + "horaComidaObjetivo=" + horaComidaObjetivo + "}";
     }
+
 }

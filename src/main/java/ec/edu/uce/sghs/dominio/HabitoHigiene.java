@@ -1,26 +1,24 @@
 package ec.edu.uce.sghs.dominio;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Objects;
+
 public class HabitoHigiene extends Habito {
 
     private String zonaCuidado;
     private int vecesAlDiaObjetivo;
     private int duracionMinutos;
 
+    // Constructor sin argumentos: valores por defecto
     public HabitoHigiene() {
-        this(null, null, null, 0, 0, false, "", 0, 0);
+        this(0L, "", "", "INCORPORAR", new String[0], 0, true, "", 1, 5);
     }
 
-    public HabitoHigiene(String zonaCuidado,
-                         int vecesAlDiaObjetivo, int duracionMinutos) {
-        super();
-        actualizarRutina(zonaCuidado, vecesAlDiaObjetivo, duracionMinutos);
-    }
-
-    public HabitoHigiene(Long idHabito, String nombre, PolaridadHabito polaridad,
-                         int rachaActual, int diasCumplidos, boolean activo,
-                         String zonaCuidado, int vecesAlDiaObjetivo,
-                         int duracionMinutos) {
-        super(idHabito, nombre, polaridad, rachaActual, diasCumplidos, activo);
+    // Constructor con argumentos
+    public HabitoHigiene(Long idHabito, String nombre, String descripcion, String polaridad, String[] diasSemana, int rachaActual, boolean activo, String zonaCuidado, int vecesAlDiaObjetivo, int duracionMinutos) {
+        super(idHabito, nombre, descripcion, polaridad, diasSemana, rachaActual, activo);
         this.zonaCuidado = zonaCuidado;
         this.vecesAlDiaObjetivo = vecesAlDiaObjetivo;
         this.duracionMinutos = duracionMinutos;
@@ -31,8 +29,7 @@ public class HabitoHigiene extends Habito {
     }
 
     public void setZonaCuidado(String zonaCuidado) {
-        validarZona(zonaCuidado);
-        this.zonaCuidado = zonaCuidado.strip();
+        this.zonaCuidado = zonaCuidado;
     }
 
     public int getVecesAlDiaObjetivo() {
@@ -40,7 +37,6 @@ public class HabitoHigiene extends Habito {
     }
 
     public void setVecesAlDiaObjetivo(int vecesAlDiaObjetivo) {
-        validarPositivo(vecesAlDiaObjetivo, "La frecuencia");
         this.vecesAlDiaObjetivo = vecesAlDiaObjetivo;
     }
 
@@ -49,53 +45,23 @@ public class HabitoHigiene extends Habito {
     }
 
     public void setDuracionMinutos(int duracionMinutos) {
-        validarPositivo(duracionMinutos, "La duracion");
         this.duracionMinutos = duracionMinutos;
     }
 
-    public void actualizarRutina(String zona, int veces, int minutos) {
-        validarZona(zona);
-        validarPositivo(veces, "La frecuencia");
-        validarPositivo(minutos, "La duracion");
 
-        this.zonaCuidado = zona.strip();
+    public void actualizarRutina(String zona, int veces, int minutos) {
+        this.zonaCuidado = zona;
         this.vecesAlDiaObjetivo = veces;
         this.duracionMinutos = minutos;
     }
 
-    public boolean evaluarFrecuencia(int vecesRealizadas) {
-        if (vecesRealizadas < 0) {
-            throw new IllegalArgumentException(
-                    "Las veces realizadas no pueden ser negativas.");
-        }
-
-        if (vecesAlDiaObjetivo <= 0) {
-            throw new IllegalStateException(
-                    "Primero configura la frecuencia objetivo.");
-        }
-
-        return vecesRealizadas >= vecesAlDiaObjetivo;
-    }
-
-    private void validarZona(String zona) {
-        if (zona == null || zona.isBlank()) {
-            throw new IllegalArgumentException(
-                    "La zona de cuidado no puede estar vacia.");
-        }
-    }
-
-    private void validarPositivo(int valor, String campo) {
-        if (valor <= 0) {
-            throw new IllegalArgumentException(
-                    campo + " debe ser mayor que cero.");
-        }
+    public void actualizarRutina(HabitoHigiene datos) {
+        actualizarRutina(datos.getZonaCuidado(), datos.getVecesAlDiaObjetivo(), datos.getDuracionMinutos());
     }
 
     @Override
     public String toString() {
-        return "HabitoHigiene{" + atributosHabito()
-                + ", zonaCuidado='" + zonaCuidado + '\''
-                + ", vecesAlDiaObjetivo=" + vecesAlDiaObjetivo
-                + ", duracionMinutos=" + duracionMinutos + "}";
+        return "HabitoHigiene{" + atributos() + ", " + "zonaCuidado='" + zonaCuidado + "'" + ", " + "vecesAlDiaObjetivo=" + vecesAlDiaObjetivo + ", " + "duracionMinutos=" + duracionMinutos + "}";
     }
+
 }

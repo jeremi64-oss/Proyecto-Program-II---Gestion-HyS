@@ -1,7 +1,6 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.MetaSueno;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -9,133 +8,55 @@ import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class MetaSuenoTest {
+class MetaSuenoTest {
 
-    private MetaSueno metaSueno;
-    private LocalDate fechaInicio;
-    private LocalDate fechaFin;
-    private LocalTime horaDormir;
-    private LocalTime horaDespertar;
-
-    @BeforeEach
-    public void setUp() {
-        fechaInicio = LocalDate.of(2026, 11, 1);
-        fechaFin = LocalDate.of(2026, 11, 30);
-        horaDormir = LocalTime.of(22, 0);
-        horaDespertar = LocalTime.of(6, 0);
-
-        metaSueno = new MetaSueno(
-                1L,
-                "Dormir temprano y cumplir 8 horas",
-                8.0,
-                "horas",
-                fechaInicio,
-                fechaFin,
-                horaDormir,
-                horaDespertar,
-                8.0
-        );
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        MetaSueno o = new MetaSueno();
+        assertEquals(0L, o.getIdMeta().longValue());
+        assertNotNull(o.getFechaInicio());
+        assertEquals(8.0, o.getHorasSuenoOptimas(), 0.001);
     }
 
     @Test
-    void metaSuenoDatosValidos() {
-        LocalDate inicio = LocalDate.of(2026, 12, 1);
-        LocalDate fin = LocalDate.of(2026, 12, 31);
-        LocalTime dormir = LocalTime.of(23, 0);
-        LocalTime despertar = LocalTime.of(7, 0);
-
-        MetaSueno m = new MetaSueno(
-                2L,
-                "Rutina nocturna",
-                7.5,
-                "horas",
-                inicio,
-                fin,
-                dormir,
-                despertar,
-                7.5
-        );
-
-        assertEquals(2L, m.getIdMeta());
-        assertEquals("Rutina nocturna", m.getDescripcionEspecifica());
-        assertEquals(7.5, m.getValorMedible());
-        assertEquals("horas", m.getUnidadMedida());
-        assertEquals(inicio, m.getFechaInicio());
-        assertEquals(fin, m.getFechaFin());
-        assertEquals(dormir, m.getHoraDormirObjetivo());
-        assertEquals(despertar, m.getHoraDespertarObjetivo());
-        assertEquals(7.5, m.getHorasSuenoOptimas());
+    void constructorConArgumentosAsignaLosValores() {
+        MetaSueno o = Datos.metaSueno(5L, "Ana");
+        assertEquals(5L, o.getIdMeta().longValue());
+        assertEquals(LocalTime.of(22, 0), o.getHoraDormirObjetivo());
+        assertTrue(o instanceof MetaSMART);
     }
 
     @Test
-    void metaSuenoDefecto() {
-        MetaSueno m = new MetaSueno();
-
-        assertNull(m.getIdMeta());
-        assertNull(m.getDescripcionEspecifica());
-        assertEquals(0.0, m.getValorMedible());
-        assertNull(m.getUnidadMedida());
-        assertNull(m.getFechaInicio());
-        assertNull(m.getFechaFin());
-        assertNull(m.getHoraDormirObjetivo());
-        assertNull(m.getHoraDespertarObjetivo());
-        assertEquals(0.0, m.getHorasSuenoOptimas());
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.metaSueno(1L, "Ana").toString();
+        assertTrue(texto.startsWith("MetaSueno{"));
+        assertTrue(texto.contains("idMeta=1"));
+        assertTrue(texto.contains("descripcionEspecifica='Ana'"));
+        assertTrue(texto.contains("horaDormirObjetivo=22:00"));
+        assertTrue(texto.contains("horasSuenoOptimas=8.0"));
     }
 
     @Test
-    public void testCrearMetaSueno() {
-        assertNotNull(metaSueno);
+    void equalsYHashCode() {
+        MetaSueno a = Datos.metaSueno(1L, "Ana");
+        MetaSueno igual = Datos.metaSueno(1L, "Beto");
+        MetaSueno distinto = Datos.metaSueno(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
     }
 
     @Test
-    public void testGetYSetHoraDormirObjetivo() {
-        LocalTime nuevaHora = LocalTime.of(23, 30);
-        metaSueno.setHoraDormirObjetivo(nuevaHora);
-        assertEquals(nuevaHora, metaSueno.getHoraDormirObjetivo());
-    }
-
-    @Test
-    public void testGetYSetHoraDespertarObjetivo() {
-        LocalTime nuevaHora = LocalTime.of(6, 30);
-        metaSueno.setHoraDespertarObjetivo(nuevaHora);
-        assertEquals(nuevaHora, metaSueno.getHoraDespertarObjetivo());
-    }
-
-    @Test
-    public void testGetYSetHorasSuenoOptimas() {
-        metaSueno.setHorasSuenoOptimas(9.0);
-        assertEquals(9.0, metaSueno.getHorasSuenoOptimas());
-    }
-
-    @Test
-    public void evaluarCumplimientoTest() {
-        assertTrue(metaSueno.evaluarCumplimiento(8.0));  // Igual
-        assertTrue(metaSueno.evaluarCumplimiento(9.0));  // Mayor
-        assertFalse(metaSueno.evaluarCumplimiento(7.0)); // Menor
-    }
-
-    @Test
-    public void calcularDesviacionMinutosPositiva() {
-        LocalTime horaReal = LocalTime.of(22, 30);
-        assertEquals(30, metaSueno.calcularDesviacionMinutos(horaReal));
-    }
-
-    @Test
-    public void calcularDesviacionMinutosNegativa() {
-        LocalTime horaReal = LocalTime.of(21, 45);
-        assertEquals(-15, metaSueno.calcularDesviacionMinutos(horaReal));
-    }
-
-    @Test
-    public void calcularDesviacionMinutosNula() {
-        assertEquals(0, metaSueno.calcularDesviacionMinutos(null));
-
-        MetaSueno metaSinHora = new MetaSueno();
-        assertEquals(0, metaSinHora.calcularDesviacionMinutos(LocalTime.of(22, 0)));
-    }
-
-    @Test
-    public void testToString() {
-        assertNotNull(metaSueno.toString());
+    void configurarMetaConParametrosYConObjeto() {
+        MetaSueno meta = new MetaSueno();
+        meta.configurarMeta(LocalTime.of(23, 0), LocalTime.of(7, 0), 8.0);
+        assertEquals(LocalTime.of(23, 0), meta.getHoraDormirObjetivo());
+        MetaSueno datos = Datos.metaSueno(2L, "Beto");
+        meta.configurarMeta(datos);
+        assertEquals(LocalTime.of(22, 0), meta.getHoraDormirObjetivo());
+        assertEquals(LocalTime.of(6, 0), meta.getHoraDespertarObjetivo());
     }
 }

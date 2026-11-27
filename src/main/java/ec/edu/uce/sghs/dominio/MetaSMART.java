@@ -1,34 +1,38 @@
 package ec.edu.uce.sghs.dominio;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.Objects;
 
-public class MetaSmart {
+public class MetaSMART {
 
-    private Long idMeta;
-    private String descripcionEspecifica;
-    private double valorMedible;
-    private String unidadMedida;
-    private LocalDate fechaInicio;
-    private LocalDate fechaFin;
+    protected Long idMeta;
+    protected String descripcionEspecifica;
+    protected double valorMedible;
+    protected String unidadMedida;
+    protected LocalDate fechaInicio;
+    protected LocalDate fechaFin;
 
-    public MetaSmart() {
-        this(null, null, 0.0, null, null, null);
+    // Constructor sin argumentos: valores por defecto
+    public MetaSMART() {
+        this(0L, "", 0.0, "", LocalDate.now(), LocalDate.now());
     }
 
-    public MetaSmart (Long idMeta, String descripcionEspecifica, double valorMedible, String unidadMedida, LocalDate fechaInicio, LocalDate fechaFin){
+    // Constructor con argumentos
+    public MetaSMART(Long idMeta, String descripcionEspecifica, double valorMedible, String unidadMedida, LocalDate fechaInicio, LocalDate fechaFin) {
         this.idMeta = idMeta;
         this.descripcionEspecifica = descripcionEspecifica;
         this.valorMedible = valorMedible;
         this.unidadMedida = unidadMedida;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
-
     }
 
     public Long getIdMeta() {
         return idMeta;
     }
+
     public void setIdMeta(Long idMeta) {
         this.idMeta = idMeta;
     }
@@ -36,6 +40,7 @@ public class MetaSmart {
     public String getDescripcionEspecifica() {
         return descripcionEspecifica;
     }
+
     public void setDescripcionEspecifica(String descripcionEspecifica) {
         this.descripcionEspecifica = descripcionEspecifica;
     }
@@ -43,6 +48,7 @@ public class MetaSmart {
     public double getValorMedible() {
         return valorMedible;
     }
+
     public void setValorMedible(double valorMedible) {
         this.valorMedible = valorMedible;
     }
@@ -50,6 +56,7 @@ public class MetaSmart {
     public String getUnidadMedida() {
         return unidadMedida;
     }
+
     public void setUnidadMedida(String unidadMedida) {
         this.unidadMedida = unidadMedida;
     }
@@ -57,6 +64,7 @@ public class MetaSmart {
     public LocalDate getFechaInicio() {
         return fechaInicio;
     }
+
     public void setFechaInicio(LocalDate fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
@@ -64,28 +72,19 @@ public class MetaSmart {
     public LocalDate getFechaFin() {
         return fechaFin;
     }
+
     public void setFechaFin(LocalDate fechaFin) {
         this.fechaFin = fechaFin;
     }
 
-    // --- Métodos
 
-    public boolean validaCriteriosSMART() {
-        return this.descripcionEspecifica != null && this.valorMedible > 0;
-    }
-
-    public boolean evaluarCumplimiento(double valorActual) {
-        return valorActual >= this.valorMedible;
-    }
-    protected String atributosMeta() {
-        return "idMeta=" + idMeta + ", descripcionEspecifica='" + descripcionEspecifica + "'"
-                + ", valorMedible=" + valorMedible + ", unidadMedida='" + unidadMedida + "'"
-                + ", fechaInicio=" + fechaInicio + ", fechaFin=" + fechaFin;
+    protected String atributos() {
+        return "idMeta=" + idMeta + ", " + "descripcionEspecifica='" + descripcionEspecifica + "'" + ", " + "valorMedible=" + valorMedible + ", " + "unidadMedida='" + unidadMedida + "'" + ", " + "fechaInicio=" + fechaInicio + ", " + "fechaFin=" + fechaFin;
     }
 
     @Override
     public String toString() {
-        return "MetaSmart{" + atributosMeta() + "}";
+        return "MetaSMART{" + atributos() + "}";
     }
 
     @Override
@@ -93,15 +92,16 @@ public class MetaSmart {
         if (this == objeto) {
             return true;
         }
-        if (!(objeto instanceof MetaSmart) || getClass() != objeto.getClass()) {
+        if (!(objeto instanceof MetaSMART) || getClass() != objeto.getClass()) {
             return false;
         }
-        MetaSmart otro = (MetaSmart) objeto;
-        return idMeta != null && idMeta > 0 && idMeta.equals(otro.idMeta);
+        MetaSMART otro = (MetaSMART) objeto;
+        return idMeta != null && idMeta.equals(otro.idMeta);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getClass(), idMeta);
     }
+
 }

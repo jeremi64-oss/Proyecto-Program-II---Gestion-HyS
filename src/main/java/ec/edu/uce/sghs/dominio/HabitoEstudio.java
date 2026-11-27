@@ -1,75 +1,67 @@
 package ec.edu.uce.sghs.dominio;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Objects;
+
 public class HabitoEstudio extends Habito {
 
     private String asignatura;
     private int minutosPorSesion;
     private int minutosDescanso;
 
+    // Constructor sin argumentos: valores por defecto
     public HabitoEstudio() {
-        this(null, null, null, 0, 0, false, "Matemáticas", 45, 10);
+        this(0L, "", "", "INCORPORAR", new String[0], 0, true, "", 45, 10);
     }
 
-    public HabitoEstudio(Long idHabito, String nombre, PolaridadHabito polaridad, int rachaActual, int diasCumplidos, boolean activo, String asignatura, int minutosPorSesion, int minutosDescanso) {
-        super(idHabito, nombre, polaridad, rachaActual, diasCumplidos, activo);
-        setAsignatura(asignatura);
-        setMinutosPorSesion(minutosPorSesion);
-        setMinutosDescanso(minutosDescanso);
+    // Constructor con argumentos
+    public HabitoEstudio(Long idHabito, String nombre, String descripcion, String polaridad, String[] diasSemana, int rachaActual, boolean activo, String asignatura, int minutosPorSesion, int minutosDescanso) {
+        super(idHabito, nombre, descripcion, polaridad, diasSemana, rachaActual, activo);
+        this.asignatura = asignatura;
+        this.minutosPorSesion = minutosPorSesion;
+        this.minutosDescanso = minutosDescanso;
     }
 
     public String getAsignatura() {
         return asignatura;
     }
 
+    public void setAsignatura(String asignatura) {
+        this.asignatura = asignatura;
+    }
+
     public int getMinutosPorSesion() {
         return minutosPorSesion;
+    }
+
+    public void setMinutosPorSesion(int minutosPorSesion) {
+        this.minutosPorSesion = minutosPorSesion;
     }
 
     public int getMinutosDescanso() {
         return minutosDescanso;
     }
 
-    public boolean setAsignatura(String asignatura) {
-        if (asignatura == null || asignatura.trim().isEmpty()) {
-            return false;
-        }
-        this.asignatura = asignatura;
-        return true;
-    }
-
-    public boolean setMinutosPorSesion(int minutosPorSesion) {
-        if (minutosPorSesion <= 0) {
-            return false;
-        }
-        this.minutosPorSesion = minutosPorSesion;
-        return true;
-    }
-
-    public boolean setMinutosDescanso(int minutosDescanso) {
-        if (minutosDescanso < 0) {
-            return false;
-        }
+    public void setMinutosDescanso(int minutosDescanso) {
         this.minutosDescanso = minutosDescanso;
-        return true;
     }
+
 
     public void configurarSesion(String asignatura, int estudio, int descanso) {
-        setAsignatura(asignatura);
-        setMinutosPorSesion(estudio);
-        setMinutosDescanso(descanso);
+        this.asignatura = asignatura;
+        this.minutosPorSesion = estudio;
+        this.minutosDescanso = descanso;
     }
 
-    public int calcularTiempoTotal(int cantidadSesiones) {
-        if (cantidadSesiones <= 0) {
-            return 0;
-        }
-        return cantidadSesiones * (this.minutosPorSesion + this.minutosDescanso);
+    public void configurarSesion(HabitoEstudio datos) {
+        configurarSesion(datos.getAsignatura(), datos.getMinutosPorSesion(), datos.getMinutosDescanso());
     }
 
     @Override
     public String toString() {
-        return "HabitoEstudio{" + atributosHabito() + ", asignatura='" + asignatura + "'"
-                + ", minutosPorSesion=" + minutosPorSesion + ", minutosDescanso=" + minutosDescanso + "}";
+        return "HabitoEstudio{" + atributos() + ", " + "asignatura='" + asignatura + "'" + ", " + "minutosPorSesion=" + minutosPorSesion + ", " + "minutosDescanso=" + minutosDescanso + "}";
     }
-}
 
+}

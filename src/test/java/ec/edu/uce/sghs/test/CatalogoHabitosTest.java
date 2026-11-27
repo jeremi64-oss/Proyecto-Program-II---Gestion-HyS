@@ -1,183 +1,95 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.CatalogoHabitos;
-import ec.edu.uce.sghs.dominio.Habito;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CatalogoHabitosTest {
+class CatalogoHabitosTest {
 
-    private CatalogoHabitos catalogo;
-    private Habito habitoPrueba;
-
-    @BeforeEach
-    public void setUp() {
-        catalogo = new CatalogoHabitos(1L, "Salud y Bienestar", "v1.0");
-        // Suponiendo un objeto Habito básico para las pruebas de plantillas
-        habitoPrueba = new Habito(); // O el constructor correspondiente de Habito
-        habitoPrueba.setIdHabito(100L);
-        habitoPrueba.setPolaridad(Habito.PolaridadHabito.POSITIVO);
-        habitoPrueba.setActivo(true);
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        CatalogoHabitos o = new CatalogoHabitos();
+        assertEquals(0L, o.getIdCatalogo().longValue());
+        assertEquals("1.0", o.getVersion());
     }
 
     @Test
-    void catalogoDatosValidos() {
-        CatalogoHabitos cat = new CatalogoHabitos(2L, "Nutricion", "v2.0");
-
-        assertEquals(2L, cat.getIdCatalogo());
-        assertEquals("Nutricion", cat.getCategoria());
-        assertEquals("v2.0", cat.getVersion());
-        assertNotNull(cat.getPlantillas());
-        assertTrue(cat.getPlantillas().isEmpty());
+    void constructorConArgumentosAsignaLosValores() {
+        CatalogoHabitos o = Datos.catalogo(5L, "Ana");
+        assertEquals(5L, o.getIdCatalogo().longValue());
+        assertEquals("Ana", o.getCategoria());
     }
 
     @Test
-    void catalogoDefecto() {
-        CatalogoHabitos cat = new CatalogoHabitos();
-
-        assertEquals(0L, cat.getIdCatalogo());
-        assertEquals("", cat.getCategoria());
-        assertEquals("", cat.getVersion());
-        assertTrue(cat.getPlantillas().isEmpty());
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.catalogo(1L, "Ana").toString();
+        assertTrue(texto.startsWith("CatalogoHabitos{"));
+        assertTrue(texto.contains("idCatalogo=1"));
+        assertTrue(texto.contains("categoria='Ana'"));
+        assertTrue(texto.contains("version='1.0'"));
+        assertTrue(texto.contains("totalPlantillas=0"));
     }
 
     @Test
-    public void testCrearCatalogo() {
-        assertNotNull(catalogo);
+    void equalsYHashCode() {
+        CatalogoHabitos a = Datos.catalogo(1L, "Ana");
+        CatalogoHabitos igual = Datos.catalogo(1L, "Beto");
+        CatalogoHabitos distinto = Datos.catalogo(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
     }
 
     @Test
-    public void testGetIdCatalogo() {
-        assertEquals(1L, catalogo.getIdCatalogo());
+    void crudPlantilla() {
+        CatalogoHabitos owner = new CatalogoHabitos();
+        Habito a = Datos.estudio(1L, "Ana");
+        Habito b = Datos.estudio(2L, "Beto");
+        assertTrue(owner.agregarPlantilla(a));
+        assertTrue(owner.agregarPlantilla(b));
+        assertEquals(2, owner.getTotalPlantillas());
+        assertEquals(2, owner.getPlantillas().length);
+        assertFalse(owner.agregarPlantilla(Datos.estudio(1L, "Otro")));
+        assertFalse(owner.agregarPlantilla(null));
+        assertSame(a, owner.consultarPlantilla(1L));
+        assertNull(owner.consultarPlantilla(99L));
+        Habito cambio = Datos.estudio(1L, "Nuevo");
+        assertTrue(owner.editarPlantilla(cambio));
+        assertSame(cambio, owner.consultarPlantilla(1L));
+        assertFalse(owner.editarPlantilla(Datos.estudio(99L, "Nada")));
+        assertEquals(3L, owner.siguienteIdPlantilla());
+        assertTrue(owner.eliminarPlantilla(1L));
+        assertNull(owner.consultarPlantilla(1L));
+        assertEquals(1, owner.getTotalPlantillas());
+        assertTrue(owner.eliminarPlantilla(b));
+        assertEquals(0, owner.getTotalPlantillas());
+        assertFalse(owner.eliminarPlantilla(1L));
     }
 
     @Test
-    public void testGetCategoria() {
-        assertEquals("Salud y Bienestar", catalogo.getCategoria());
+    void noPermitePlantillasConElMismoNombre() {
+        CatalogoHabitos c = new CatalogoHabitos();
+        assertTrue(c.agregarPlantilla(Datos.estudio(1L, "Ana")));
+        assertFalse(c.agregarPlantilla(Datos.higiene(2L, "ana")));
     }
 
     @Test
-    public void testGetVersion() {
-        assertEquals("v1.0", catalogo.getVersion());
-    }
-
-    @Test
-    public void testSetIdCatalogoValido() {
-        catalogo.setIdCatalogo(10L);
-        assertEquals(10L, catalogo.getIdCatalogo());
-    }
-
-    @Test
-    public void idCatalogoInvalido() {
-        Long idAntes = catalogo.getIdCatalogo();
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setIdCatalogo(null));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setIdCatalogo(0L));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setIdCatalogo(-5L));
-        assertEquals(idAntes, catalogo.getIdCatalogo());
-    }
-
-    @Test
-    public void testSetCategoriaValida() {
-        catalogo.setCategoria("  Sueno y Descanso  ");
-        assertEquals("Sueno y Descanso", catalogo.getCategoria());
-    }
-
-    @Test
-    public void categoriaInvalida() {
-        String categoriaAntes = catalogo.getCategoria();
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setCategoria(null));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setCategoria("   "));
-        assertEquals(categoriaAntes, catalogo.getCategoria());
-    }
-
-    @Test
-    public void testSetVersionValida() {
-        catalogo.setVersion("  v1.2.3  ");
-        assertEquals("v1.2.3", catalogo.getVersion());
-    }
-
-    @Test
-    public void versionInvalida() {
-        String versionAntes = catalogo.getVersion();
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setVersion(null));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.setVersion("   "));
-        assertEquals(versionAntes, catalogo.getVersion());
-    }
-
-    @Test
-    public void testAgregarPlantillaValida() {
-        catalogo.agregarPlantilla(habitoPrueba, true);
-        assertEquals(1, catalogo.getPlantillas().size());
-        assertEquals(habitoPrueba, catalogo.obtenerPlantilla(100L));
-    }
-
-    @Test
-    public void agregarPlantillaNulaOInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> catalogo.agregarPlantilla(null, false));
-
-        Habito habitoInvalido = new Habito();
-        habitoInvalido.setIdHabito(null);
-        assertThrows(IllegalArgumentException.class, () -> catalogo.agregarPlantilla(habitoInvalido, false));
-    }
-
-    @Test
-    public void agregarPlantillaDuplicada() {
-        catalogo.agregarPlantilla(habitoPrueba, false);
-
-        Habito habitoDuplicado = new Habito();
-        habitoDuplicado.setIdHabito(100L);
-
-        assertThrows(IllegalArgumentException.class, () -> catalogo.agregarPlantilla(habitoDuplicado, false));
-    }
-
-    @Test
-    public void testListarPorPolaridadValida() {
-        catalogo.agregarPlantilla(habitoPrueba, false);
-        List<Habito> resultados = catalogo.listarPorPolaridad("POSITIVO");
-
-        assertFalse(resultados.isEmpty());
-        assertEquals(1, resultados.size());
-    }
-
-    @Test
-    public void listarPorPolaridadInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> catalogo.listarPorPolaridad(null));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.listarPorPolaridad("   "));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.listarPorPolaridad("POLARIDAD_INEXISTENTE"));
-    }
-
-    @Test
-    public void testObtenerPlantillaInexistente() {
-        assertThrows(IllegalArgumentException.class, () -> catalogo.obtenerPlantilla(999L));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.obtenerPlantilla(0L));
-        assertThrows(IllegalArgumentException.class, () -> catalogo.obtenerPlantilla(null));
-    }
-
-    @Test
-    public void testToString() {
-        catalogo.agregarPlantilla(habitoPrueba, true);
-        String descripcion = catalogo.toString();
-        assertTrue(descripcion.contains("cantidadPlantillas=1"));
-        assertTrue(descripcion.contains("idHabito=100"));
-    }
-    @Test
-    void editarYEliminarPlantillasConservaLasSugerenciasDeSueno() {
-        Habito primero = new Habito(31L, "Leer", Habito.PolaridadHabito.POSITIVO, 0, 0, true);
-        Habito segundo = new Habito(32L, "Descansar", Habito.PolaridadHabito.POSITIVO, 0, 0, true);
-        catalogo.agregarPlantilla(primero);
-        catalogo.agregarPlantilla(segundo, true);
-        assertThrows(IllegalArgumentException.class, () -> catalogo.agregarPlantilla(primero));
-        catalogo.eliminarPlantilla(31L);
-        assertEquals(segundo, catalogo.sugerirHabitosSueno().get(0));
-
-        Habito editado = new Habito(32L, "Dormir a tiempo", Habito.PolaridadHabito.POSITIVO, 0, 0, true);
-        catalogo.editarPlantilla(editado, false);
-        assertEquals("Dormir a tiempo", catalogo.obtenerPlantilla(32L).getNombre());
-        assertTrue(catalogo.sugerirHabitosSueno().isEmpty());
-        assertThrows(IllegalArgumentException.class, () -> catalogo.obtenerPlantilla(31L));
+    void listarPorTipoYPorPolaridad() {
+        CatalogoHabitos c = new CatalogoHabitos();
+        c.agregarPlantilla(Datos.estudio(1L, "Ana"));
+        c.agregarPlantilla(Datos.higiene(2L, "Beto"));
+        c.agregarPlantilla(Datos.recreativo(3L, "Carlos"));
+        assertEquals(1, c.listarPorTipo("Estudio").length);
+        assertEquals(1, c.listarPorTipo("recreativo").length);
+        assertEquals(0, c.listarPorTipo("Alimenticio").length);
+        assertEquals(2, c.listarPorPolaridad("INCORPORAR").length);
+        assertEquals(1, c.listarPorPolaridad("EVITAR").length);
     }
 }

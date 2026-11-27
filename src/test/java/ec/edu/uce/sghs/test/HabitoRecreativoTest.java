@@ -1,134 +1,67 @@
 package ec.edu.uce.sghs.test;
 
-import ec.edu.uce.sghs.dominio.Habito;
-import ec.edu.uce.sghs.dominio.HabitoRecreativo;
-import org.junit.jupiter.api.BeforeEach;
+import ec.edu.uce.sghs.dominio.*;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class HabitoRecreativoTest {
+class HabitoRecreativoTest {
 
-    private HabitoRecreativo habitoRecreativo;
-
-    @BeforeEach
-    public void setUp() {
-        habitoRecreativo = new HabitoRecreativo(
-                1L,
-                "Tocar Guitarra",
-                Habito.PolaridadHabito.POSITIVO,
-                4,
-                14,
-                true,
-                "Musica",
-                45,
-                false
-        );
+    @Test
+    void constructorSinArgumentosUsaValoresPorDefecto() {
+        HabitoRecreativo o = new HabitoRecreativo();
+        assertEquals(0L, o.getIdHabito().longValue());
+        assertEquals("INCORPORAR", o.getPolaridad());
+        assertTrue(o.isActivo());
+        assertFalse(o.isRequiereCompania());
     }
 
     @Test
-    void habitoRecreativoDatosValidos() {
-        HabitoRecreativo h = new HabitoRecreativo(
-                2L,
-                "Pintar",
-                Habito.PolaridadHabito.POSITIVO,
-                2,
-                8,
-                true,
-                "Arte",
-                60,
-                true
-        );
-
-        assertEquals(2L, h.getIdHabito());
-        assertEquals("Pintar", h.getNombre());
-        assertEquals(Habito.PolaridadHabito.POSITIVO, h.getPolaridad());
-        assertEquals(2, h.getRachaActual());
-        assertEquals(8, h.getDiasCumplidos());
-        assertTrue(h.isActivo());
-        assertEquals("Arte", h.getTipoActividad());
-        assertEquals(60, h.getDuracionObjetivoMinutos());
-        assertTrue(h.isRequiereCompania());
+    void constructorConArgumentosAsignaLosValores() {
+        HabitoRecreativo o = Datos.recreativo(5L, "Ana");
+        assertEquals(5L, o.getIdHabito().longValue());
+        assertEquals("Ana", o.getNombre());
+        assertEquals(2, o.getDiasSemana().length);
+        assertEquals("Futbol", o.getTipoActividad());
+        assertTrue(o instanceof Habito);
     }
 
     @Test
-    void habitoRecreativoDefecto() {
+    void toStringMuestraLosAtributos() {
+        String texto = Datos.recreativo(1L, "Ana").toString();
+        assertTrue(texto.startsWith("HabitoRecreativo{"));
+        assertTrue(texto.contains("idHabito=1"));
+        assertTrue(texto.contains("nombre='Ana'"));
+        assertTrue(texto.contains("polaridad='EVITAR'"));
+        assertTrue(texto.contains("diasSemana=[LUNES, MIERCOLES]"));
+        assertTrue(texto.contains("tipoActividad='Futbol'"));
+        assertTrue(texto.contains("duracionObjetivoMinutos=60"));
+        assertTrue(texto.contains("requiereCompania=true"));
+    }
+
+    @Test
+    void equalsYHashCode() {
+        HabitoRecreativo a = Datos.recreativo(1L, "Ana");
+        HabitoRecreativo igual = Datos.recreativo(1L, "Beto");
+        HabitoRecreativo distinto = Datos.recreativo(2L, "Ana");
+        assertEquals(a, a);
+        assertEquals(a, igual);
+        assertEquals(a.hashCode(), igual.hashCode());
+        assertNotEquals(a, distinto);
+        assertNotEquals(a, null);
+        assertNotEquals(a, "texto");
+    }
+
+    @Test
+    void configurarActividadConParametrosYConObjeto() {
         HabitoRecreativo h = new HabitoRecreativo();
-
-        assertNull(h.getIdHabito());
-        assertNull(h.getNombre());
-        assertEquals("Lectura", h.getTipoActividad());
-        assertEquals(30, h.getDuracionObjetivoMinutos());
-        assertFalse(h.isRequiereCompania());
-    }
-
-    @Test
-    public void testCrearHabitoRecreativo() {
-        assertNotNull(habitoRecreativo);
-    }
-
-    @Test
-    public void testSetTipoActividadValida() {
-        assertTrue(habitoRecreativo.setTipoActividad("Deporte"));
-        assertEquals("Deporte", habitoRecreativo.getTipoActividad());
-    }
-
-    @Test
-    public void tipoActividadInvalida() {
-        String tipoAntes = habitoRecreativo.getTipoActividad();
-        assertFalse(habitoRecreativo.setTipoActividad(null));
-        assertFalse(habitoRecentivoSetVacioSiAplica("   "));
-        assertEquals(tipoAntes, habitoRecreativo.getTipoActividad());
-    }
-
-    private boolean habitoRecentivoSetVacioSiAplica(String valor) {
-        return habitoRecreativo.setTipoActividad(valor);
-    }
-
-    @Test
-    public void testSetDuracionObjetivoMinutosValido() {
-        assertTrue(habitoRecreativo.setDuracionObjetivoMinutos(90));
-        assertEquals(90, habitoRecreativo.getDuracionObjetivoMinutos());
-    }
-
-    @Test
-    public void duracionObjetivoMinutosInvalida() {
-        int duracionAntes = habitoRecreativo.getDuracionObjetivoMinutos();
-        assertFalse(habitoRecreativo.setDuracionObjetivoMinutos(0));
-        assertFalse(habitoRecreativo.setDuracionObjetivoMinutos(-15));
-        assertEquals(duracionAntes, habitoRecreativo.getDuracionObjetivoMinutos());
-    }
-
-    @Test
-    public void testSetYGetRequiereCompania() {
-        habitoRecreativo.setRequiereCompania(true);
-        assertTrue(habitoRecreativo.isRequiereCompania());
-
-        habitoRecreativo.setRequiereCompania(false);
-        assertFalse(habitoRecreativo.isRequiereCompania());
-    }
-
-    @Test
-    public void configurarActividadTest() {
-        habitoRecreativo.configurarActividad("Ciclismo", 60, true);
-        assertEquals("Ciclismo", habitoRecreativo.getTipoActividad());
-        assertEquals(60, habitoRecreativo.getDuracionObjetivoMinutos());
-        assertTrue(habitoRecreativo.isRequiereCompania());
-    }
-
-    @Test
-    public void evaluarDuracionTest() {
-        // duracionObjetivoMinutos configurado en setUp es 45
-        assertTrue(habitoRecreativo.evaluarDuracion(45)); // Igual
-        assertTrue(habitoRecreativo.evaluarDuracion(60)); // Mayor
-        assertFalse(habitoRecreativo.evaluarDuracion(30)); // Menor
-    }
-
-    @Test
-    public void testToString() {
-        String resultado = habitoRecreativo.toString();
-        assertNotNull(resultado);
-        assertTrue(resultado.contains("HabitoRecreativo"));
-        assertTrue(resultado.contains("Musica"));
+        h.configurarActividad("Cine", 90, true);
+        assertEquals("Cine", h.getTipoActividad());
+        h.configurarActividad(Datos.recreativo(2L, "Beto"));
+        assertEquals("Futbol", h.getTipoActividad());
+        assertEquals(60, h.getDuracionObjetivoMinutos());
     }
 }

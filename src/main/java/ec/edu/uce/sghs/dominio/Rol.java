@@ -1,54 +1,64 @@
 package ec.edu.uce.sghs.dominio;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.Objects;
 
 public class Rol {
 
     private Long idRol;
-    private TipoRol tipo;
+    private String tipo;
     private String descripcion;
 
+    // Constructor sin argumentos: valores por defecto
     public Rol() {
-        this(null, null, null);
+        this(0L, "ESTUDIANTE", "");
     }
 
-    public Rol (Long idRol, TipoRol tipo, String descripcion){
+    // Constructor con argumentos
+    public Rol(Long idRol, String tipo, String descripcion) {
         this.idRol = idRol;
         this.tipo = tipo;
         this.descripcion = descripcion;
     }
 
-
     public Long getIdRol() {
         return idRol;
     }
+
     public void setIdRol(Long idRol) {
         this.idRol = idRol;
     }
 
-    public TipoRol getTipo() {
+    public String getTipo() {
         return tipo;
     }
-    public void setTipo(TipoRol tipo) {
+
+    public void setTipo(String tipo) {
         this.tipo = tipo;
     }
 
     public String getDescripcion() {
         return descripcion;
     }
+
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
 
-    // --Metodos del Diagrama--
-    public List<String> obtenerPermisos(){
-        return null;
+
+    public boolean esAdministrador() {
+        return "ADMINISTRADOR".equalsIgnoreCase(tipo);
+    }
+
+    protected String atributos() {
+        return "idRol=" + idRol + ", " + "tipo='" + tipo + "'" + ", " + "descripcion='" + descripcion + "'";
     }
 
     @Override
     public String toString() {
-        return "Rol{idRol=" + idRol + ", tipo=" + tipo + ", descripcion='" + descripcion + "'}";
+        return "Rol{" + atributos() + "}";
     }
 
     @Override
@@ -60,7 +70,7 @@ public class Rol {
             return false;
         }
         Rol otro = (Rol) objeto;
-        return idRol != null && idRol > 0 && idRol.equals(otro.idRol);
+        return idRol != null && idRol.equals(otro.idRol);
     }
 
     @Override
@@ -68,9 +78,4 @@ public class Rol {
         return Objects.hash(getClass(), idRol);
     }
 
-    public enum TipoRol {
-        ESTUDIANTE,
-        ADMINISTRADOR
-    }
 }
-

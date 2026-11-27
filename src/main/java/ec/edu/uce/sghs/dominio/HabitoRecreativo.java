@@ -1,18 +1,26 @@
 package ec.edu.uce.sghs.dominio;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Objects;
+
 public class HabitoRecreativo extends Habito {
 
     private String tipoActividad;
     private int duracionObjetivoMinutos;
     private boolean requiereCompania;
 
+    // Constructor sin argumentos: valores por defecto
     public HabitoRecreativo() {
-        this(null, null, null, 0, 0, false, "Lectura", 30, false);
+        this(0L, "", "", "INCORPORAR", new String[0], 0, true, "", 30, false);
     }
 
-    public HabitoRecreativo(Long idHabito, String nombre, PolaridadHabito polaridad, int rachaActual, int diasCumplidos, boolean activo, String tipoActividad, int duracionObjetivoMinutos, boolean requiereCompania) {
-        super(idHabito, nombre, polaridad, rachaActual, diasCumplidos, activo);
-        setTipoActividad(tipoActividad);
-        setDuracionObjetivoMinutos(duracionObjetivoMinutos);
+    // Constructor con argumentos
+    public HabitoRecreativo(Long idHabito, String nombre, String descripcion, String polaridad, String[] diasSemana, int rachaActual, boolean activo, String tipoActividad, int duracionObjetivoMinutos, boolean requiereCompania) {
+        super(idHabito, nombre, descripcion, polaridad, diasSemana, rachaActual, activo);
+        this.tipoActividad = tipoActividad;
+        this.duracionObjetivoMinutos = duracionObjetivoMinutos;
         this.requiereCompania = requiereCompania;
     }
 
@@ -20,8 +28,16 @@ public class HabitoRecreativo extends Habito {
         return tipoActividad;
     }
 
+    public void setTipoActividad(String tipoActividad) {
+        this.tipoActividad = tipoActividad;
+    }
+
     public int getDuracionObjetivoMinutos() {
         return duracionObjetivoMinutos;
+    }
+
+    public void setDuracionObjetivoMinutos(int duracionObjetivoMinutos) {
+        this.duracionObjetivoMinutos = duracionObjetivoMinutos;
     }
 
     public boolean isRequiereCompania() {
@@ -32,37 +48,20 @@ public class HabitoRecreativo extends Habito {
         this.requiereCompania = requiereCompania;
     }
 
-    public boolean setTipoActividad(String tipoActividad) {
-        if (tipoActividad == null || tipoActividad.trim().isEmpty()) {
-            return false;
-        }
-        this.tipoActividad = tipoActividad;
-        return true;
-    }
-
-    public boolean setDuracionObjetivoMinutos(int duracionObjetivoMinutos) {
-        if (duracionObjetivoMinutos <= 0) {
-            return false;
-        }
-        this.duracionObjetivoMinutos = duracionObjetivoMinutos;
-        return true;
-    }
-
 
     public void configurarActividad(String tipo, int minutos, boolean enCompania) {
-        setTipoActividad(tipo);
-        setDuracionObjetivoMinutos(minutos);
-        setRequiereCompania(enCompania);
+        this.tipoActividad = tipo;
+        this.duracionObjetivoMinutos = minutos;
+        this.requiereCompania = enCompania;
     }
 
-    public boolean evaluarDuracion(int minutosRealizados) {
-        return minutosRealizados >= this.duracionObjetivoMinutos;
+    public void configurarActividad(HabitoRecreativo datos) {
+        configurarActividad(datos.getTipoActividad(), datos.getDuracionObjetivoMinutos(), datos.isRequiereCompania());
     }
 
     @Override
     public String toString() {
-        return "HabitoRecreativo{" + atributosHabito() + ", tipoActividad='" + tipoActividad + "'"
-                + ", duracionObjetivoMinutos=" + duracionObjetivoMinutos
-                + ", requiereCompania=" + requiereCompania + "}";
+        return "HabitoRecreativo{" + atributos() + ", " + "tipoActividad='" + tipoActividad + "'" + ", " + "duracionObjetivoMinutos=" + duracionObjetivoMinutos + ", " + "requiereCompania=" + requiereCompania + "}";
     }
+
 }

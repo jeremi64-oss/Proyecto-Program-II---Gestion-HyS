@@ -1,9 +1,8 @@
 package ec.edu.uce.sghs.dominio;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 public class CatalogoHabitos {
@@ -11,19 +10,19 @@ public class CatalogoHabitos {
     private Long idCatalogo;
     private String categoria;
     private String version;
-    private Habito[] plantillas = new Habito[0];
-    private boolean[] relacionadasConSueno = new boolean[0];
+    private Habito[] plantillas = new Habito[50];
+    private int totalPlantillas;
 
+    // Constructor sin argumentos: valores por defecto
     public CatalogoHabitos() {
-        this.idCatalogo = 0L;
-        this.categoria = "";
-        this.version = "";
+        this(0L, "", "1.0");
     }
 
+    // Constructor con argumentos
     public CatalogoHabitos(Long idCatalogo, String categoria, String version) {
-        setIdCatalogo(idCatalogo);
-        setCategoria(categoria);
-        setVersion(version);
+        this.idCatalogo = idCatalogo;
+        this.categoria = categoria;
+        this.version = version;
     }
 
     public Long getIdCatalogo() {
@@ -31,9 +30,6 @@ public class CatalogoHabitos {
     }
 
     public void setIdCatalogo(Long idCatalogo) {
-        if (idCatalogo == null || idCatalogo <= 0) {
-            throw new IllegalArgumentException("El identificador debe ser positivo.");
-        }
         this.idCatalogo = idCatalogo;
     }
 
@@ -42,10 +38,7 @@ public class CatalogoHabitos {
     }
 
     public void setCategoria(String categoria) {
-        if (categoria == null || categoria.isBlank()) {
-            throw new IllegalArgumentException("La categoría no puede estar vacía.");
-        }
-        this.categoria = categoria.strip();
+        this.categoria = categoria;
     }
 
     public String getVersion() {
@@ -53,111 +46,131 @@ public class CatalogoHabitos {
     }
 
     public void setVersion(String version) {
-        if (version == null || version.isBlank()) {
-            throw new IllegalArgumentException("La versión no puede estar vacía.");
+        this.version = version;
+    }
+
+
+    // ---- Relacion uno a muchos con arreglo: plantillas ----
+    public Habito[] getPlantillas() {
+        return Arrays.copyOf(plantillas, totalPlantillas);
+    }
+
+    public int getTotalPlantillas() {
+        return totalPlantillas;
+    }
+
+    public boolean agregarPlantilla(Habito x) {
+        if (x == null || totalPlantillas == plantillas.length) {
+            return false;
         }
-        this.version = version.strip();
-    }
-
-    public List<Habito> getPlantillas() {
-        return new ArrayList<>(Arrays.asList(plantillas));
-    }
-
-    public void agregarPlantilla(Habito habito) {
-        agregarPlantilla(habito, false);
-    }
-
-    public void agregarPlantilla(Habito habito, boolean relacionadoConSueno) {
-        if (habito == null || habito.getIdHabito() == null || habito.getIdHabito() <= 0) {
-            throw new IllegalArgumentException("La plantilla debe tener un identificador positivo.");
-        }
-        if (indicePlantilla(habito.getIdHabito()) >= 0) {
-            throw new IllegalArgumentException("Ya existe una plantilla con ese identificador.");
-        }
-
-        int posicion = plantillas.length;
-        plantillas = Arrays.copyOf(plantillas, posicion + 1);
-        relacionadasConSueno = Arrays.copyOf(relacionadasConSueno, posicion + 1);
-        plantillas[posicion] = habito;
-        relacionadasConSueno[posicion] = relacionadoConSueno;
-    }
-
-    public Habito obtenerPlantilla(Long idHabito) {
-        return plantillas[indiceExistente(idHabito)];
-    }
-
-    public void editarPlantilla(Habito habito, boolean relacionadoConSueno) {
-        if (habito == null) {
-            throw new IllegalArgumentException("La plantilla es obligatoria.");
-        }
-        int posicion = indiceExistente(habito.getIdHabito());
-        plantillas[posicion] = habito;
-        relacionadasConSueno[posicion] = relacionadoConSueno;
-    }
-
-    public void eliminarPlantilla(Long idHabito) {
-        int posicion = indiceExistente(idHabito);
-        int cantidadPosterior = plantillas.length - posicion - 1;
-        System.arraycopy(plantillas, posicion + 1, plantillas, posicion, cantidadPosterior);
-        System.arraycopy(relacionadasConSueno, posicion + 1, relacionadasConSueno, posicion, cantidadPosterior);
-        plantillas = Arrays.copyOf(plantillas, plantillas.length - 1);
-        relacionadasConSueno = Arrays.copyOf(relacionadasConSueno, relacionadasConSueno.length - 1);
-    }
-
-    public List<Habito> listarPorPolaridad(String polaridad) {
-        if (polaridad == null || polaridad.isBlank()) {
-            throw new IllegalArgumentException("La polaridad no puede estar vacía.");
-        }
-        Habito.PolaridadHabito polaridadBuscada =
-                Habito.PolaridadHabito.valueOf(polaridad.strip().toUpperCase(Locale.ROOT));
-
-        List<Habito> resultado = new ArrayList<>();
-        for (Habito habito : plantillas) {
-            if (habito.getPolaridad() == polaridadBuscada) {
-                resultado.add(habito);
+        for (int i = 0; i < totalPlantillas; i++) {
+            if (esDuplicadoPlantilla(plantillas[i], x)) {
+                return false;
             }
         }
-        return resultado;
+        plantillas[totalPlantillas++] = x;
+        return true;
     }
 
-    public List<Habito> sugerirHabitosSueno() {
-        List<Habito> resultado = new ArrayList<>();
-        for (int i = 0; i < plantillas.length; i++) {
-            Habito habito = plantillas[i];
-            if (relacionadasConSueno[i] && habito.isActivo()
-                    && habito.getPolaridad() == Habito.PolaridadHabito.POSITIVO) {
-                resultado.add(habito);
-            }
-        }
-        return resultado;
+    public Habito consultarPlantilla(Long id) {
+        int posicion = indicePlantilla(id);
+        return posicion < 0 ? null : plantillas[posicion];
     }
 
-    private int indiceExistente(Long idHabito) {
-        if (idHabito == null || idHabito <= 0) {
-            throw new IllegalArgumentException("El identificador debe ser positivo.");
+    public boolean editarPlantilla(Habito datos) {
+        if (datos == null) {
+            return false;
         }
-        int posicion = indicePlantilla(idHabito);
+        int posicion = indicePlantilla(datos.getIdHabito());
         if (posicion < 0) {
-            throw new IllegalArgumentException("No existe una plantilla con ese identificador.");
+            return false;
         }
-        return posicion;
+        if (existeDuplicadoPlantilla(datos, datos.getIdHabito())) {
+            return false;
+        }
+        plantillas[posicion] = datos;
+        return true;
     }
 
-    private int indicePlantilla(Long idHabito) {
-        for (int i = 0; i < plantillas.length; i++) {
-            if (idHabito.equals(plantillas[i].getIdHabito())) {
+    public boolean existeDuplicadoPlantilla(Habito candidato, Long idExcluir) {
+        for (int i = 0; i < totalPlantillas; i++) {
+            if (!plantillas[i].getIdHabito().equals(idExcluir) && esDuplicadoPlantilla(plantillas[i], candidato)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean eliminarPlantilla(Long id) {
+        int posicion = indicePlantilla(id);
+        if (posicion < 0) {
+            return false;
+        }
+        for (int i = posicion; i < totalPlantillas - 1; i++) {
+            plantillas[i] = plantillas[i + 1];
+        }
+        plantillas[--totalPlantillas] = null;
+        return true;
+    }
+
+    public boolean eliminarPlantilla(Habito x) {
+        return x != null && eliminarPlantilla(x.getIdHabito());
+    }
+
+    public long siguienteIdPlantilla() {
+        long maximo = 0;
+        for (int i = 0; i < totalPlantillas; i++) {
+            Long actual = plantillas[i].getIdHabito();
+            if (actual != null && actual > maximo) {
+                maximo = actual;
+            }
+        }
+        return maximo + 1;
+    }
+
+    private int indicePlantilla(Long id) {
+        for (int i = 0; i < totalPlantillas; i++) {
+            if (plantillas[i].getIdHabito().equals(id)) {
                 return i;
             }
         }
         return -1;
     }
 
+    private boolean esDuplicadoPlantilla(Habito a, Habito b) {
+        return a.equals(b) || (a.getNombre() != null && a.getNombre().equalsIgnoreCase(b.getNombre()));
+    }
+
+
+    public Habito[] listarPorTipo(String tipo) {
+        int cantidad = 0;
+        Habito[] encontrados = new Habito[totalPlantillas];
+        for (int i = 0; i < totalPlantillas; i++) {
+            if (plantillas[i].getClass().getSimpleName().equalsIgnoreCase("Habito" + tipo)) {
+                encontrados[cantidad++] = plantillas[i];
+            }
+        }
+        return Arrays.copyOf(encontrados, cantidad);
+    }
+
+    public Habito[] listarPorPolaridad(String polaridad) {
+        int cantidad = 0;
+        Habito[] encontrados = new Habito[totalPlantillas];
+        for (int i = 0; i < totalPlantillas; i++) {
+            if (plantillas[i].getPolaridad() != null && plantillas[i].getPolaridad().equalsIgnoreCase(polaridad)) {
+                encontrados[cantidad++] = plantillas[i];
+            }
+        }
+        return Arrays.copyOf(encontrados, cantidad);
+    }
+
+    protected String atributos() {
+        return "idCatalogo=" + idCatalogo + ", " + "categoria='" + categoria + "'" + ", " + "version='" + version + "'" + ", " + "totalPlantillas=" + totalPlantillas;
+    }
+
     @Override
     public String toString() {
-        return "CatalogoHabitos{idCatalogo=" + idCatalogo + ", categoria='" + categoria + "'"
-                + ", version='" + version + "', cantidadPlantillas=" + plantillas.length
-                + ", plantillas=" + Arrays.toString(plantillas)
-                + ", relacionadasConSueno=" + Arrays.toString(relacionadasConSueno) + "}";
+        return "CatalogoHabitos{" + atributos() + "}";
     }
 
     @Override
@@ -169,11 +182,12 @@ public class CatalogoHabitos {
             return false;
         }
         CatalogoHabitos otro = (CatalogoHabitos) objeto;
-        return idCatalogo != null && idCatalogo > 0 && idCatalogo.equals(otro.idCatalogo);
+        return idCatalogo != null && idCatalogo.equals(otro.idCatalogo);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getClass(), idCatalogo);
     }
+
 }
